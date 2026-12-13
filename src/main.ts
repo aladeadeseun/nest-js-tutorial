@@ -1,0 +1,45 @@
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { UnprocessableEntityException, ValidationPipe } from '@nestjs/common';
+import { formatErrors } from './common/util';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  app.useGlobalPipes(
+		new ValidationPipe({
+			stopAtFirstError: true,
+      		//This tells NestJS to remove properties that do not have validation decorators in the DTO.
+			whitelist: true,
+			/**
+			 * This enables transformation of incoming values into the expected DTO types where possible.
+			 * 
+			 * For example, URL parameters and query parameters normally arrive as strings.
+			 * 
+			 * With transformation enabled, NestJS can convert suitable primitive values into their expected types.
+			 * 
+			 * However, don't assume that every string will automatically become a valid number or date. Use explicit transformation or pipes where you need predictable behaviour.
+			 */
+			transform: true,
+			//Instead of silently removing unknown properties, NestJS rejects the request.
+			forbidNonWhitelisted: true,
+			exceptionFactory: (validationErrors = []) => {
+				return new UnprocessableEntityException({
+					success: false,
+					message: 'Validation failed',
+					errors:formatErrors(validationErrors),
+				});
+			},
+		}),
+	);
+
+  app.enableShutdownHooks(['SIGINT', 'SIGTERM'])
+
+  // setTimeout(()=>{
+  //   app.close().catch(console.error)
+  // }, 10_000)
+  //For global middleware
+  //app.use(new RequestLoggerMiddleware())
+  await app.listen(process.env.PORT ?? 3010);
+}
+void bootstrap();

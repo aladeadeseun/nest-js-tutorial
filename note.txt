@@ -1,0 +1,5 @@
+#don't add test file to the service when generating it
+nest g s reports --no-spec
+nest g co reports
+nest g s reports
+nest g mo reports
