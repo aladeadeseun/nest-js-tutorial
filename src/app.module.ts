@@ -12,9 +12,24 @@ import { TimingInterceptor } from './common/interceptors/timing.interceptors';
 import { ResponseInterceptor } from './common/interceptors/response.interceptors';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { LifecyclesModule } from './lifecycles/lifecycles.module';
+import { ConfigModule } from '@nestjs/config';
+import { validateEnv } from './configuration/env.validation';
+import appConfig from './configuration/app.config';
 
 @Module({
-  imports: [ClockModule, TasksModule, ReportsModule, LifecyclesModule ],
+  imports: [
+    ClockModule, 
+    TasksModule, 
+    ReportsModule, 
+    LifecyclesModule, 
+    ConfigModule.forRoot({
+      //Make it available to other module
+      isGlobal:true,
+      envFilePath:'.env',
+      validate:validateEnv,
+      load:[appConfig]
+    })
+  ],
   controllers: [AppController],
   providers: [
     AppService,

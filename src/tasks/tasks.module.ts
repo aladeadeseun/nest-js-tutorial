@@ -7,11 +7,7 @@ import { TasksService } from './tasks.service';
 import { HELLO, TASK_LABEL, TASK_OPTIONS, TASK_SERVICE_ALIAS } from './task.constants';
 import { RequestLoggerMiddleware } from '../common/midleware/request-logger.middleware';
 import { DemoAuthGuard } from '../common/guards/demo-auth.guard';
-
-export const TASK_OPTION_PROVIDER = {
-  provide:TASK_OPTIONS,
-  useValue:{defaultStatus:"todo"}
-}
+import { ConfigService } from '@nestjs/config';
 
 @Module({
   controllers: [TasksController],
@@ -21,7 +17,14 @@ export const TASK_OPTION_PROVIDER = {
     //The above is the short hand form
     //Below is the long hand form
     {provide: TasksService, useClass: TasksService},
-    TASK_OPTION_PROVIDER,
+    {
+      provide:TASK_OPTIONS,
+      //useValue:{defaultStatus:"todo"}
+      useFactory: (config: ConfigService): TaskOptions => ({
+        defaultStatus: config.getOrThrow<string>("TASK_DEFAULT_STATUS")
+      }),
+      inject:[ConfigService]
+    },
     {
       provide: HELLO,
       useValue:"Hello"
@@ -42,7 +45,7 @@ export const TASK_OPTION_PROVIDER = {
       useExisting:TasksService
     }
   ],
-  exports:[TASK_OPTION_PROVIDER, TasksService]
+  exports:[TasksService, TASK_OPTIONS]
 })
 export class TasksModule {
   // configure(consumer: MiddlewareConsumer) {

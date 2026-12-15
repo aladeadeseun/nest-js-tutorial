@@ -2,9 +2,14 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { UnprocessableEntityException, ValidationPipe } from '@nestjs/common';
 import { formatErrors } from './common/util';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  const config = app.get(ConfigService)
+
+  const appName = config.getOrThrow<string>("app.name")
 
   app.useGlobalPipes(
 		new ValidationPipe({
@@ -40,6 +45,10 @@ async function bootstrap() {
   // }, 10_000)
   //For global middleware
   //app.use(new RequestLoggerMiddleware())
-  await app.listen(process.env.PORT ?? 3010);
+
+  //
+  const port = config.getOrThrow<number>("PORT")
+  await app.listen(port);
+  console.log(`App ${appName} is currently  running on port: ${port}`)
 }
 void bootstrap();
